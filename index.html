@@ -10,6 +10,123 @@
         .sidebar {
             overflow: visible;
         }
+        #romantic-bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        body {
+           margin: 0;
+           overflow: hidden;
+           background: radial-gradient(circle at bottom, #0a0a1f, #000010);
+           font-family: Arial, sans-serif;
+       }
+
+       /* Background layers */
+      .layer {
+          position: fixed;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+          top: 0;
+          left: 0;
+      }
+
+      /* HEARTS */
+      .heart {
+          position: absolute;
+          background: linear-gradient(45deg, #ff4d6d, #ff99ac);
+          transform: rotate(45deg);
+          animation: floatUp linear infinite;
+          opacity: 0.7;
+      }
+
+      .heart::before,
+      .heart::after {
+           content: '';
+           position: absolute;
+           width: 100%;
+           height: 100%;
+           background: inherit;
+           border-radius: 50%;
+       }
+
+       .heart::before { top: -50%; }
+       .heart::after { left: -50%; }
+
+       /* STARS */
+       .star {
+           position: absolute;
+           background: white;
+           border-radius: 50%;
+           box-shadow: 0 0 10px white, 0 0 20px #fff;
+           animation: twinkle infinite alternate;
+       }
+
+       @keyframes twinkle {
+           from { opacity: 0.2; transform: scale(0.5); }
+           to { opacity: 1; transform: scale(1.2); }
+       }
+
+       /* PLANETS */
+       .planet {
+           position: absolute;
+           border-radius: 50%;
+           background: radial-gradient(circle at 30% 30%, #ffccff, #9933ff);
+           animation: drift linear infinite;
+       }
+
+       /* RINGS */
+       .ring {
+           position: absolute;
+           border: 2px solid rgba(255,255,255,0.4);
+           border-radius: 50%;
+           transform: rotate(20deg);
+       }
+
+       /* COUPLES */
+       .couple {
+           position: absolute;
+           font-size: 24px;
+           animation: fly linear infinite;
+           filter: drop-shadow(0 0 6px pink);
+       }
+
+       /* ANIMATIONS */
+       @keyframes floatUp {
+           0% { transform: translateY(100vh) scale(0.5) rotate(45deg); opacity: 0; }
+           10% { opacity: 0.8; }
+           100% { transform: translateY(-10vh) scale(1.2) rotate(45deg); opacity: 0; }
+       }
+
+       @keyframes drift {
+           from { transform: translateX(-10vw); }
+           to { transform: translateX(110vw); }
+       }
+
+       @keyframes fly {
+           0% { transform: translate(-10vw, 80vh); }
+           100% { transform: translate(110vw, -20vh); }
+       }
+
+       /* CONTENT */
+       .content {
+           position: relative;
+           z-index: 10;
+           color: white;
+           text-align: center;
+           top: 40%;
+           transform: translateY(-50%);
+       }
+
+       h1 {
+           font-size: 3rem;
+       }
 
         /* Modal Styling */
         .ad-modal-overlay {
@@ -914,8 +1031,12 @@
     </style>
 </head>
 <body>
-<canvas id="background-canvas" style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1;"></canvas>
-
+<div id="romantic-bg">
+    <div class="layer" id="stars"></div>
+    <div class="layer" id="hearts"></div>
+    <div class="layer" id="planets"></div>
+    <div class="layer" id="couples"></div>
+</div>
 <!-- Flags Container - US | Kenya | Ghana -->
 <div id="flags-container">
     <img class="flag" src="https://flagcdn.com/w80/us.png" alt="Flag of USA" onclick="window.location.href='https://growthbase.net/us'" title="Go to GrowthBase US">
@@ -1386,6 +1507,73 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
+// HEARTS
+const heartsContainer = document.getElementById('hearts');
+setInterval(() => {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    const size = Math.random()*20+10;
+    h.style.width = size+'px';
+    h.style.height = size+'px';
+    h.style.left = Math.random()*100+'vw';
+    h.style.animationDuration = (Math.random()*5+5)+'s';
+    heartsContainer.appendChild(h);
+    setTimeout(()=>h.remove(),10000);
+},300);
+
+// STARS
+const starsContainer = document.getElementById('stars');
+for(let i=0;i<120;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random()*3;
+    s.style.width = size+'px';
+    s.style.height = size+'px';
+    s.style.left = Math.random()*100+'vw';
+    s.style.top = Math.random()*100+'vh';
+    s.style.animationDuration = (Math.random()*2+1)+'s';
+    starsContainer.appendChild(s);
+}
+
+// PLANETS
+const planetsContainer = document.getElementById('planets');
+setInterval(()=>{
+    const p = document.createElement('div');
+    p.className='planet';
+    const size = Math.random()*40+30;
+    p.style.width=size+'px';
+    p.style.height=size+'px';
+    p.style.top=Math.random()*80+'vh';
+    p.style.animationDuration=(Math.random()*20+20)+'s';
+
+    const ring=document.createElement('div');
+    ring.className='ring';
+    ring.style.width=size*1.5+'px';
+    ring.style.height=size*0.5+'px';
+    ring.style.top='25%';
+    ring.style.left='-25%';
+
+    p.appendChild(ring);
+    planetsContainer.appendChild(p);
+
+    setTimeout(()=>p.remove(),40000);
+},5000);
+
+// COUPLES (emoji style)
+const couplesContainer = document.getElementById('couples');
+const couples = ['💑','👩‍❤️‍👨','👩‍❤️‍👩','👨‍❤️‍👨'];
+
+setInterval(()=>{
+    const c = document.createElement('div');
+    c.className='couple';
+    c.innerText = couples[Math.floor(Math.random()*couples.length)];
+    c.style.left='-10vw';
+    c.style.top=Math.random()*80+'vh';
+    c.style.animationDuration=(Math.random()*10+10)+'s';
+
+    couplesContainer.appendChild(c);
+    setTimeout(()=>c.remove(),20000);
+},4000);
 const API_BASE = 'https://trx-infosec-backend-vvrq.onrender.com';
 
 // Global variables
